@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flavours of India — Restaurant Explorer</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #C9942A;
+      --gold-light: #E8B84B;
+      --cream: #FAF5E9;
+      --charcoal: #1A1814;
+      --charcoal-mid: #2D2820;
+      --text-muted: #8A7A62;
+      --card-bg: #FFFFFF;
+      --accent-red: #B8342A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(26, 24, 20, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 18px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(201, 148, 42, 0.3);
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .logo-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    .logo-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      margin-left: 32px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--gold-light);
+    }
+
+    /* ===== OFFER TICKER ===== */
+    .offer-ticker {
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-top: 73px;
+      letter-spacing: 0.5px;
+    }
+
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 18s linear infinite;
+    }
+
+    @keyframes ticker {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* ===== HERO BANNER ===== */
+    .hero {
+      position: relative;
+      height: 520px;
+      overflow: hidden;
+    }
+
+    .hero video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 30%, rgba(26, 24, 20, 0.7) 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 60px 64px;
+    }
+
+    .hero-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 5vw, 64px);
+      color: white;
+      line-height: 1.1;
+      font-style: italic;
+    }
+
+    .hero-text h1 span {
+      color: var(--gold-light);
+      font-style: normal;
+    }
+
+    .hero-text p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 15px;
+      margin-top: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ===== SECTION HEADING ===== */
+    .section-head {
+      text-align: center;
+      padding: 72px 20px 40px;
+    }
+
+    .section-label {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 2px;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    /* ===== RESTAURANT GRID ===== */
+    main {
+      padding: 0 48px 80px;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+    }
+
+    /* ===== RESTAURANT CARD ===== */
+    .restaurant-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: white;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+      transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.35s;
+      position: relative;
+    }
+
+    .restaurant-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .restaurant-card:hover .card-img-wrap img {
+      transform: scale(1.06);
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .card-body {
+      padding: 20px 22px 24px;
+    }
+
+    .card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .card-location {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rating-badge {
+      background: #1A6B3C;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .view-btn {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: gap 0.2s;
+    }
+
+    .restaurant-card:hover .view-btn {
+      gap: 10px;
+    }
+
+    /* ===== DRAWERS ===== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background: var(--cream);
+      z-index: 1000;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+      transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.active {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 40px 24px;
+      border-bottom: 1px solid rgba(201, 148, 42, 0.2);
+    }
+
+    .drawer-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--charcoal);
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .drawer-close:hover {
+      transform: rotate(90deg);
+      color: var(--gold);
+    }
+
+    .drawer-body {
+      padding: 32px 40px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-body p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .drawer-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--charcoal);
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    .contact-list {
+      list-style: none;
+    }
+
+    .contact-list li {
+      font-size: 15px;
+      color: var(--charcoal);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contact-box {
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-top: 24px;
+    }
+
+    .offer-item {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--gold);
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .offer-item h4 {
+      font-size: 16px;
+      color: var(--charcoal);
+      margin-bottom: 6px;
+    }
+
+    .offer-item p {
+      font-size: 13px;
+      margin-bottom: 0;
+      color: var(--text-muted);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--charcoal);
+      color: rgba(255, 255, 255, 0.5);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    footer span {
+      color: var(--gold);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      header {
+        padding: 14px 20px;
+      }
+
+      .logo-title {
+        font-size: 18px;
+      }
+
+      nav a {
+        margin-left: 16px;
+        font-size: 11px;
+      }
+
+      .hero-overlay {
+        padding: 32px 24px;
+      }
+
+      main {
+        padding: 0 20px 60px;
+      }
+
+      .section-head {
+        padding: 48px 20px 28px;
+      }
+
+      .section-head h2 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <span class="logo-title">Flavours of India</span>
+      <span class="logo-subtitle">Curated Dining</span>
+    </div>
+    <nav>
+      <a href="#" onclick="scrollToHome(event)">Home</a>
+      <a href="#" onclick="openDrawer('offers-drawer')">Offers</a>
+      <a href="#" onclick="openDrawer('about-drawer')">About</a>
+      <a href="#" onclick="openDrawer('contact-drawer')">Contact</a>
+    </nav>
+  </header>
+
+  <!-- OFFER TICKER -->
+  <div class="offer-ticker">
+    <span class="ticker-inner">
+      🔥 Flat 20% OFF on Top Restaurants &nbsp;&nbsp;•&nbsp;&nbsp; 🌴 Kerala Sadya Specials Live
+      &nbsp;&nbsp;•&nbsp;&nbsp; 🍖 Hyderabadi Dum Biryani — Order Now &nbsp;&nbsp;•&nbsp;&nbsp; 🧈 Authentic Punjabi
+      Meals at Kesar Da Dhaba &nbsp;&nbsp;•&nbsp;&nbsp; 🔥 Flat 20% OFF on Top Restaurants &nbsp;&nbsp;•&nbsp;&nbsp; 🌴
+      Kerala Sadya Specials Live &nbsp;&nbsp;•&nbsp;&nbsp; 🍖 Hyderabadi Dum Biryani — Order Now
+      &nbsp;&nbsp;•&nbsp;&nbsp;
+    </span>
+  </div>
+
+  <!-- HERO VIDEO BANNER -->
+  <div class="hero">
+    <video id="heroVideo" autoplay muted playsinline preload="auto">
+      <source src="media/resturant ad.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay">
+      <div class="hero-text">
+        <h1>Discover India's<br><span>Finest Tables</span></h1>
+        <p>Book tables · Explore menus · Enjoy exclusive offers</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION HEADING -->
+  <div class="section-head">
+    <div class="section-label">Featured Restaurants</div>
+    <h2>Curated Dining Experiences</h2>
+    <p>From coastal Goa to royal Hyderabad — handpicked for you</p>
+  </div>
+
+  <!-- RESTAURANT GRID -->
+  <main>
+    <div class="grid">
+
+      <a href="restaurant-details.html?name=goa" class="restaurant-card">
+        <div class="card-img-wrap">
+          <img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/db/7d/49/restaurant-with-a-sea.jpg"
+            alt="Fisherman's Wharf" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400'">
+          <span class="card-badge">Goan</span>
+        </div>
+        <div class="card-body">
+          <h3>Fisherman's Wharf</h3>
+          <div class="card-location">📍 Goa, India</div>
+          <div class="card-footer">
+            <span class="rating-badge">⭐ 4.6</span>
+            <span class="view-btn">View Menu →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="restaurant-details.html?name=kerala" class="restaurant-card">
+        <div class="card-img-wrap">
+          <img
+            src="https://img1.wsimg.com/isteam/ip/e09b1766-c8d0-4584-b011-9e8b3e5f7c46/kerala-cafe-baner-pune-kerala-restaurants-aowb.jpg"
+            alt="Villa Maya" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400'">
+          <span class="card-badge">Kerala</span>
+        </div>
+        <div class="card-body">
+          <h3>Villa Maya</h3>
+          <div class="card-location">📍 Kerala, India</div>
+          <div class="card-footer">
+            <span class="rating-badge">⭐ 4.5</span>
+            <span class="view-btn">View Menu →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="restaurant-details.html?name=hyderabad" class="restaurant-card">
+        <div class="card-img-wrap">
+          <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" alt="Paradise Biryani"
+            loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400'">
+          <span class="card-badge">Hyderabadi</span>
+        </div>
+        <div class="card-body">
+          <h3>Paradise Biryani</h3>
+          <div class="card-location">📍 Hyderabad, India</div>
+          <div class="card-footer">
+            <span class="rating-badge">⭐ 4.7</span>
+            <span class="view-btn">View Menu →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="restaurant-details.html?name=amritsar" class="restaurant-card">
+        <div class="card-img-wrap">
+          <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Kesar Da Dhaba" loading="lazy"
+            onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'">
+          <span class="card-badge">Punjabi</span>
+        </div>
+        <div class="card-body">
+          <h3>Kesar Da Dhaba</h3>
+          <div class="card-location">📍 Amritsar, India</div>
+          <div class="card-footer">
+            <span class="rating-badge">⭐ 4.4</span>
+            <span class="view-btn">View Menu →</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="restaurant-details.html?name=chennai" class="restaurant-card">
+        <div class="card-img-wrap">
+          <img src="https://images.unsplash.com/photo-1605522508889-4cc2be16f265?w=400" alt="Saravana Bhavan"
+            loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400'">
+          <span class="card-badge">South Indian</span>
+        </div>
+        <div class="card-body">
+          <h3>Saravana Bhavan</h3>
+          <div class="card-location">📍 Chennai, India</div>
+          <div class="card-footer">
+            <span class="rating-badge">⭐ 4.3</span>
+            <span class="view-btn">View Menu →</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- DRAWERS -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+
+  <!-- About Drawer -->
+  <div class="drawer" id="about-drawer">
+    <div class="drawer-header">
+      <h2>Our Story</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400" alt="Restaurant Interior"
+        style="width:100%; border-radius:8px; margin-bottom:20px; height:200px; object-fit:cover;">
+      <p>Flavours of India brings the rich, diverse culinary heritage of India to your table. From the vibrant streets
+        of Punjab to the serene coastlines of Goa and Kerala, we curate the finest dining experiences.</p>
+      <p>We partner with award-winning restaurants to bring you authentic flavors and unmatched hospitality. Whether
+        you're craving a fiery Chettinad curry or a rich Hyderabadi Biryani, we've got a table waiting for you.</p>
+      <h3>Our Philosophy</h3>
+      <p>We believe food is an experience that goes beyond simply eating. It’s about culture, tradition, and the
+        memories created around a table.</p>
+    </div>
+  </div>
+
+  <!-- Offers Drawer -->
+  <div class="drawer" id="offers-drawer">
+    <div class="drawer-header">
+      <h2>Exclusive Offers</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="offer-item">
+        <h4>🔥 Flat 20% OFF — Top Rated</h4>
+        <p>Enjoy a flat 20% discount at selected 4.5+ star rated restaurants including Fisherman's Wharf and Paradise
+          Biryani. Valid till Sunday.</p>
+      </div>
+      <div class="offer-item">
+        <h4>🌴 Kerala Sadya Specials</h4>
+        <p>Special Onam week festive meals live at Villa Maya. Starts at ₹550 per person.</p>
+      </div>
+      <div class="offer-item">
+        <h4>🧈 Buy 5 Get 1 Free</h4>
+        <p>Authentic Punjabi thali offer at Kesar Da Dhaba for large families and groups.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Drawer -->
+  <div class="drawer" id="contact-drawer">
+    <div class="drawer-header">
+      <h2>Contact Us</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <p>Have a question or need help with a reservation? Reach out to our concierge team.</p>
+      <div class="contact-box">
+        <ul class="contact-list">
+          <li><strong>📞</strong> +91 98765 43210</li>
+          <li><strong>✉️</strong> reservations@flavoursofindia.com</li>
+          <li><strong>📍</strong> 123 Culinary Hub, New Delhi, India 110001</li>
+        </ul>
+      </div>
+      <div class="contact-box" style="margin-top: 16px;">
+        <h4 style="margin-bottom: 12px; font-size: 16px; color: var(--charcoal);">Send an Inquiry</h4>
+        <input type="text" placeholder="Your Name"
+          style="width:100%; padding:10px; margin-bottom:12px; border:1px solid #ddd; border-radius:4px; font-family:'Jost'; font-size:14px;">
+        <textarea placeholder="Message"
+          style="width:100%; padding:10px; margin-bottom:12px; border:1px solid #ddd; border-radius:4px; font-family:'Jost'; font-size:14px; min-height:80px;"></textarea>
+        <button
+          style="width:100%; background:var(--gold); color:var(--charcoal); border:none; padding:12px; border-radius:4px; font-weight:700; font-family:'Jost'; cursor:pointer; transition: background 0.3s;"
+          onmouseover="this.style.background='var(--gold-light)'" onmouseout="this.style.background='var(--gold)'">Send
+          Message</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 <span>Flavours of India</span> — All Rights Reserved</p>
+  </footer>
+
+  <script>
+    const video = document.getElementById("heroVideo");
+    const STOP_TIME = 12.5;
+
+    function openDrawer(id) {
+      if (event) event.preventDefault();
+      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+      document.getElementById('drawer-overlay').classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-overlay').classList.remove('active');
+      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+    }
+
+    function scrollToHome(event) {
+      if (event) event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    video.addEventListener("loadedmetadata", () => { video.play(); });
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime >= STOP_TIME) {
+        video.pause();
+        video.currentTime = 0;
+        video.play();
+      }
+    });
+
+    // Staggered card reveal on scroll
+    const cards = document.querySelectorAll('.restaurant-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    cards.forEach(c => {
+      c.style.opacity = '0';
+      c.style.transform = 'translateY(30px)';
+      c.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(c);
+    });
+  </script>
+
+</body>
+
+</html>

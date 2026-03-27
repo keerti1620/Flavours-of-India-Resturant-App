@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Menu — Flavours of India</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #C9942A;
+      --gold-light: #E8B84B;
+      --cream: #FAF5E9;
+      --charcoal: #1A1814;
+      --charcoal-mid: #2D2820;
+      --text-muted: #8A7A62;
+      --card-bg: #FFFFFF;
+      --accent-red: #B8342A;
+      --veg-green: #1A6B3C;
+      --nonveg-red: #B8342A;
+      --special-amber: #C07800;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(26, 24, 20, 0.97);
+      backdrop-filter: blur(12px);
+      padding: 16px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(201, 148, 42, 0.25);
+    }
+
+    .logo-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      margin-left: 28px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--gold-light);
+    }
+
+    /* ===== DRAWERS ===== */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background: var(--cream);
+      z-index: 1000;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+      transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.active {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32px 40px 24px;
+      border-bottom: 1px solid rgba(201, 148, 42, 0.2);
+    }
+
+    .drawer-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--charcoal);
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: var(--charcoal);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .drawer-close:hover {
+      transform: rotate(90deg);
+      color: var(--gold);
+    }
+
+    .drawer-body {
+      padding: 32px 40px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-body p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .contact-list {
+      list-style: none;
+    }
+
+    .contact-list li {
+      font-size: 15px;
+      color: var(--charcoal);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contact-box {
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-top: 24px;
+    }
+
+    .offer-item {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--gold);
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .offer-item h4 {
+      font-size: 16px;
+      color: var(--charcoal);
+      margin-bottom: 6px;
+    }
+
+    .offer-item p {
+      font-size: 13px;
+      margin-bottom: 0;
+      color: var(--text-muted);
+    }
+
+    /* ===== OFFER BAR ===== */
+    .offer-bar {
+      background: var(--gold);
+      color: var(--charcoal);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 0;
+      text-align: center;
+      letter-spacing: 0.5px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .offer-bar span {
+      display: inline-block;
+      animation: ticker 15s linear infinite;
+    }
+
+    @keyframes ticker {
+      0% {
+        transform: translateX(100vw);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* ===== RESTAURANT INFO BOX ===== */
+    .restaurant-hero {
+      background: var(--charcoal);
+      padding: 40px 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .restaurant-info h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .restaurant-info .meta {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--veg-green);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-book {
+      background: var(--gold);
+      color: var(--charcoal);
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 13px 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+    }
+
+    .btn-book:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 13px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.25s, color 0.25s;
+    }
+
+    .btn-cancel:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      color: white;
+    }
+
+    /* ===== FILTER BAR ===== */
+    .filter-section {
+      padding: 28px 64px;
+      background: white;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 8px;
+    }
+
+    .filter {
+      padding: 9px 22px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.06);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.25s;
+      color: var(--charcoal);
+      letter-spacing: 0.3px;
+    }
+
+    .filter:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .filter.active.veg {
+      background: rgba(26, 107, 60, 0.12);
+      border-color: var(--veg-green);
+      color: var(--veg-green);
+    }
+
+    .filter.active.nonveg {
+      background: rgba(184, 52, 42, 0.1);
+      border-color: var(--nonveg-red);
+      color: var(--nonveg-red);
+    }
+
+    .filter.active.special {
+      background: rgba(192, 120, 0, 0.12);
+      border-color: var(--special-amber);
+      color: var(--special-amber);
+    }
+
+    /* ===== MENU GRID ===== */
+    .menu-wrapper {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 40px 48px 80px;
+    }
+
+    .menu-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+    }
+
+    /* ===== DISH CARD ===== */
+    .dish {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    .dish:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.13);
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dish-img-wrap {
+      height: 175px;
+      overflow: hidden;
+      position: relative;
+      background: #f0ebe1;
+    }
+
+    .dish-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .dish:hover .dish-img-wrap img {
+      transform: scale(1.08);
+    }
+
+    .dish-type-dot {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+    }
+
+    .dish-type-dot.veg {
+      border-color: var(--veg-green);
+    }
+
+    .dish-type-dot.nonveg {
+      border-color: var(--nonveg-red);
+    }
+
+    .dish-type-dot.special {
+      border-color: var(--special-amber);
+    }
+
+    .dish-type-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dish-type-dot.veg::after {
+      background: var(--veg-green);
+    }
+
+    .dish-type-dot.nonveg::after {
+      background: var(--nonveg-red);
+    }
+
+    .dish-type-dot.special::after {
+      background: var(--special-amber);
+    }
+
+    .dish-content {
+      padding: 16px 18px 18px;
+    }
+
+    .dish-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .dish-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dish-badge {
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .dish-badge.veg {
+      background: rgba(26, 107, 60, 0.1);
+      color: var(--veg-green);
+    }
+
+    .dish-badge.nonveg {
+      background: rgba(184, 52, 42, 0.1);
+      color: var(--nonveg-red);
+    }
+
+    .dish-badge.special {
+      background: rgba(192, 120, 0, 0.12);
+      color: var(--special-amber);
+    }
+
+    .dish-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .dish-add {
+      margin-top: 12px;
+      width: 100%;
+      background: var(--charcoal);
+      color: white;
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .dish-add:hover {
+      background: var(--gold);
+      color: var(--charcoal);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: var(--charcoal);
+    }
+
+    /* ===== CART DRAWER ===== */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .cart-item-info h4 {
+      font-size: 15px;
+      color: var(--charcoal);
+      margin-bottom: 4px;
+    }
+
+    .cart-item-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 0 !important;
+    }
+
+    .cart-item-price {
+      font-weight: 700;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+    }
+
+    .pay-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      padding: 16px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--charcoal);
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pay-btn:hover {
+      border-color: var(--gold);
+      background: rgba(201, 148, 42, 0.05);
+    }
+
+    .pay-btn.selected {
+      border-color: var(--gold);
+      background: rgba(201, 148, 42, 0.1);
+      box-shadow: 0 4px 12px rgba(201, 148, 42, 0.15);
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .cart-empty-icon {
+      font-size: 40px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      background: rgba(0, 0, 0, 0.05);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--charcoal);
+      transition: background 0.2s;
+    }
+
+    .qty-btn:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      header {
+        padding: 14px 20px;
+      }
+
+      .restaurant-hero {
+        padding: 28px 20px;
+      }
+
+      .restaurant-info h2 {
+        font-size: 26px;
+      }
+
+      .filter-section {
+        padding: 18px 20px;
+        flex-wrap: wrap;
+      }
+
+      .menu-wrapper {
+        padding: 28px 20px 60px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a class="logo-title" href="index.html">Flavours of India</a>
+    <nav>
+      <a href="index.html">← All Restaurants</a>
+      <a href="#" onclick="openDrawer('offers-drawer')">Offers</a>
+      <a href="#" onclick="openDrawer('help-drawer')">Help</a>
+      <a href="#" onclick="openDrawer('cart-drawer')" style="color: var(--gold-light);">Cart (<span
+          id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <!-- OFFER BAR -->
+  <div class="offer-bar">
+    <span id="offer-text">Loading offer...</span>
+  </div>
+
+  <!-- RESTAURANT HERO -->
+  <div class="restaurant-hero">
+    <div class="restaurant-info">
+      <h2 id="name">Loading...</h2>
+      <div class="meta" id="location">—</div>
+      <span class="rating-pill" id="rating">⭐ —</span>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-book" onclick="showBooking()">📅 Reserve Table</button>
+      <button class="btn-cancel" onclick="history.back()">✕ Go Back</button>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-section">
+    <span class="filter-label">Filter:</span>
+    <div class="filter veg active" onclick="setType('veg', this)">🌱 Vegetarian</div>
+    <div class="filter nonveg" onclick="setType('nonveg', this)">🍗 Non-Veg</div>
+    <div class="filter special" onclick="setType('special', this)">⭐ Chef's Specials</div>
+  </div>
+
+  <!-- MENU GRID -->
+  <div class="menu-wrapper">
+    <div class="menu-count" id="count"></div>
+    <div class="menu" id="menu"></div>
+  </div>
+
+  <!-- DRAWERS -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+
+  <!-- Offers Drawer -->
+  <div class="drawer" id="offers-drawer">
+    <div class="drawer-header">
+      <h2>Special Offers</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="offer-item">
+        <h4>🔥 Flat 25% OFF on Biryani</h4>
+        <p>Weekday special at Paradise Biryani. Enjoy our signature dish at an unmatched price.</p>
+      </div>
+      <div class="offer-item">
+        <h4>🎉 20% OFF on Seafood Specials</h4>
+        <p>Valid this weekend at Fisherman's Wharf. Limited Tables! Ask your waiter for the catch of the day.</p>
+      </div>
+      <div class="offer-item">
+        <h4>🌴 Flat 15% OFF</h4>
+        <p>Kerala Cuisine - Onam Special at Villa Maya. Authentic traditional meals curated specifically for the festive
+          season.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Drawer -->
+  <div class="drawer" id="help-drawer">
+    <div class="drawer-header">
+      <h2>Help & Support</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body">
+      <p>Need assistance with your meal order or reservation details? Reach out to our 24/7 concierge assigned
+        dedicatedly to you.</p>
+      <div class="contact-box">
+        <ul class="contact-list">
+          <li><strong>📞</strong> Call Support: +91 98765 43210</li>
+          <li><strong>✉️</strong> help@flavoursofindia.com</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h2>Your Order</h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" style="display: flex; flex-direction: column;">
+      <div id="cart-items" style="flex: 1;">
+        <!-- Cart items will be injected here -->
+      </div>
+
+      <div class="cart-summary"
+        style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed rgba(201, 148, 42, 0.3);">
+        <div
+          style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; color: var(--text-muted);">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 15px; color: var(--text-muted);">
+          <span>Taxes & Fees (5%)</span>
+          <span id="cart-taxes">₹0</span>
+        </div>
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 20px; font-weight: 700; color: var(--charcoal); font-family: 'Playfair Display', serif;">
+          <span>Total To Pay</span>
+          <span id="cart-total">₹0</span>
+        </div>
+
+        <h4
+          style="font-size: 14px; margin-bottom: 12px; color: var(--charcoal); letter-spacing: 0.5px; text-transform: uppercase;">
+          Payment Method</h4>
+        <div class="payment-options"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+          <button class="pay-btn" onclick="selectPayment(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            Card
+          </button>
+          <button class="pay-btn selected" onclick="selectPayment(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            UPI
+          </button>
+          <button class="pay-btn" onclick="selectPayment(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path>
+              <path d="M7 7h.01"></path>
+            </svg>
+            Cash
+          </button>
+          <button class="pay-btn" onclick="selectPayment(this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            Wallet
+          </button>
+        </div>
+
+        <button class="btn-book" id="checkout-btn" style="width: 100%; padding: 16px; font-size: 14px;"
+          onclick="processPayment()">
+          Pay Securely Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL PLACEHOLDER -->
+  <script>
+    function showBooking() {
+      alert('🎉 Table booking feature coming soon!\nCall us or book via our app.');
+    }
+
+    function openDrawer(id) {
+      if (event) event.preventDefault();
+      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+      document.getElementById('drawer-overlay').classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-overlay').classList.remove('active');
+      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('active'));
+    }
+  </script>
+
+  <script>
+    /* ===========================
+       RESTAURANT DATA
+    =========================== */
+    const data = {
+
+      goa: {
+        name: "Fisherman's Wharf",
+        location: "📍 Goa, India",
+        rating: "⭐ 4.6",
+        offer: "🎉 20% OFF on Seafood Specials this weekend — Limited Tables!",
+        dishes: [
+          { name: "Veg Cutlet", type: "veg", price: 220, image: "https://images.unsplash.com/photo-1604908177522-040ee1e6b63d?w=400" },
+          { name: "Veg Xacuti", type: "veg", price: 260, image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=400" },
+          { name: "Paneer Ghee Roast", type: "veg", price: 280, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Veg Curry Rice", type: "veg", price: 200, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" },
+          { name: "Butter Naan", type: "veg", price: 60, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" },
+
+          { name: "Fish Fry", type: "nonveg", price: 350, image: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400" },
+          { name: "Prawn Masala", type: "nonveg", price: 420, image: "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400" },
+          { name: "Chicken Cafreal", type: "nonveg", price: 380, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400" },
+          { name: "Crab Curry", type: "nonveg", price: 520, image: "https://images.unsplash.com/photo-1559847844-5315695dadae?w=400" },
+          { name: "Calamari Fry", type: "nonveg", price: 460, image: "https://images.unsplash.com/photo-1502301103665-0b95cc738daf?w=400" },
+
+          { name: "Seafood Platter", type: "special", price: 750, image: "https://images.unsplash.com/photo-1559742811-822873691df8?w=400" },
+          { name: "Goan Fish Thali", type: "special", price: 620, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Chef Special Prawns", type: "special", price: 680, image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400" },
+          { name: "Lobster Grill", type: "special", price: 1200, image: "https://images.unsplash.com/photo-1559742811-822873691df8?w=400" },
+          { name: "Dessert Bebinca", type: "special", price: 180, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" }
+        ]
+      },
+
+      kerala: {
+        name: "Villa Maya",
+        location: "📍 Kerala, India",
+        rating: "⭐ 4.5",
+        offer: "🌴 Flat 15% OFF on Kerala Cuisine — Onam Special",
+        dishes: [
+          { name: "Avial", type: "veg", price: 220, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" },
+          { name: "Sambar", type: "veg", price: 180, image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=400" },
+          { name: "Veg Stew", type: "veg", price: 200, image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400" },
+          { name: "Thoran", type: "veg", price: 160, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400" },
+          { name: "Appam", type: "veg", price: 80, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+
+          { name: "Chicken Stew", type: "nonveg", price: 260, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400" },
+          { name: "Fish Moilee", type: "nonveg", price: 320, image: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400" },
+          { name: "Duck Roast", type: "nonveg", price: 420, image: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400" },
+          { name: "Beef Fry", type: "nonveg", price: 380, image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" },
+          { name: "Egg Curry", type: "nonveg", price: 180, image: "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400" },
+
+          { name: "Kerala Sadya", type: "special", price: 550, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Malabar Biryani", type: "special", price: 420, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" },
+          { name: "Seafood Thali", type: "special", price: 620, image: "https://images.unsplash.com/photo-1559742811-822873691df8?w=400" },
+          { name: "Chef Platter", type: "special", price: 680, image: "https://images.unsplash.com/photo-1544025162-d76538b367a6?w=400" },
+          { name: "Payasam", type: "special", price: 150, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" }
+        ]
+      },
+
+      hyderabad: {
+        name: "Paradise Biryani",
+        location: "📍 Hyderabad, India",
+        rating: "⭐ 4.7",
+        offer: "🔥 Flat 25% OFF on Biryani — Weekday Special",
+        dishes: [
+          { name: "Paneer Biryani", type: "veg", price: 260, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" },
+          { name: "Veg Biryani", type: "veg", price: 240, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" },
+          { name: "Paneer Butter Masala", type: "veg", price: 280, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Butter Naan", type: "veg", price: 60, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" },
+          { name: "Veg 65", type: "veg", price: 220, image: "https://images.unsplash.com/photo-1604908177522-040ee1e6b63d?w=400" },
+
+          { name: "Chicken 65", type: "nonveg", price: 280, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400" },
+          { name: "Mutton Fry", type: "nonveg", price: 420, image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" },
+          { name: "Chicken Curry", type: "nonveg", price: 320, image: "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400" },
+          { name: "Fish Fry", type: "nonveg", price: 350, image: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400" },
+          { name: "Egg Masala", type: "nonveg", price: 180, image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400" },
+
+          { name: "Chicken Dum Biryani", type: "special", price: 380, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" },
+          { name: "Mutton Dum Biryani", type: "special", price: 460, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400" },
+          { name: "Family Pack", type: "special", price: 999, image: "https://images.unsplash.com/photo-1544025162-d76538b367a6?w=400" },
+          { name: "Kebab Platter", type: "special", price: 520, image: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400" },
+          { name: "Double Ka Meetha", type: "special", price: 160, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" }
+        ]
+      },
+
+      amritsar: {
+        name: "Kesar Da Dhaba",
+        location: "📍 Amritsar, India",
+        rating: "⭐ 4.4",
+        offer: "🧈 Authentic Punjabi Meals — Book 5 Get 1 Free",
+        dishes: [
+          { name: "Paneer Butter Masala", type: "veg", price: 260, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Dal Makhani", type: "veg", price: 220, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" },
+          { name: "Chole", type: "veg", price: 200, image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400" },
+          { name: "Aloo Paratha", type: "veg", price: 160, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" },
+          { name: "Butter Naan", type: "veg", price: 60, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" },
+
+          { name: "Chicken Curry", type: "nonveg", price: 320, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400" },
+          { name: "Tandoori Chicken", type: "nonveg", price: 420, image: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400" },
+          { name: "Mutton Masala", type: "nonveg", price: 460, image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" },
+          { name: "Fish Amritsari", type: "nonveg", price: 380, image: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400" },
+          { name: "Egg Bhurji", type: "nonveg", price: 180, image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400" },
+
+          { name: "Punjabi Thali", type: "special", price: 520, image: "https://images.unsplash.com/photo-1544025162-d76538b367a6?w=400" },
+          { name: "Chef Special Paneer", type: "special", price: 320, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Family Meal", type: "special", price: 820, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" },
+          { name: "Lassi", type: "special", price: 120, image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400" },
+          { name: "Gulab Jamun", type: "special", price: 140, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" }
+        ]
+      },
+
+      chennai: {
+        name: "Saravana Bhavan",
+        location: "📍 Chennai, India",
+        rating: "⭐ 4.3",
+        offer: "☕ South Indian Breakfast Special — Till 11 AM Daily",
+        dishes: [
+          { name: "Idli Sambar", type: "veg", price: 120, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=400" },
+          { name: "Masala Dosa", type: "veg", price: 140, image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400" },
+          { name: "Uttapam", type: "veg", price: 160, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400" },
+          { name: "Vada", type: "veg", price: 100, image: "https://images.unsplash.com/photo-1604908177522-040ee1e6b63d?w=400" },
+          { name: "Curd Rice", type: "veg", price: 120, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400" },
+
+          { name: "Egg Dosa", type: "nonveg", price: 180, image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400" },
+          { name: "Chicken Chettinad", type: "nonveg", price: 320, image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=400" },
+          { name: "Fish Curry", type: "nonveg", price: 350, image: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400" },
+          { name: "Chicken Fry", type: "nonveg", price: 300, image: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400" },
+          { name: "Egg Curry", type: "nonveg", price: 180, image: "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400" },
+
+          { name: "South Indian Thali", type: "special", price: 320, image: "https://images.unsplash.com/photo-1544025162-d76538b367a6?w=400" },
+          { name: "Mini Tiffin", type: "special", price: 260, image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400" },
+          { name: "Chef Combo", type: "special", price: 420, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" },
+          { name: "Filter Coffee", type: "special", price: 80, image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400" },
+          { name: "Payasam", type: "special", price: 140, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" }
+        ]
+      }
+    };
+
+    /* ===========================
+       INIT
+    =========================== */
+    const key = new URLSearchParams(location.search).get("name") || "goa";
+    const res = data[key];
+
+    if (res) {
+      document.getElementById("name").innerText = res.name;
+      document.getElementById("location").innerText = res.location;
+      document.getElementById("rating").innerText = res.rating;
+      document.getElementById("offer-text").innerText = res.offer;
+      document.title = res.name + " — Flavours of India";
+    }
+
+    /* ===========================
+       FILTER LOGIC
+    =========================== */
+    let current = "veg";
+
+    function setType(type, el) {
+      current = type;
+      document.querySelectorAll(".filter").forEach(f => {
+        f.classList.remove("active");
+        f.className = f.className.replace(/\b(veg|nonveg|special)\b/, '').trim();
+      });
+      el.classList.add("active", type);
+      render();
+    }
+
+    // Init active filter classes
+    document.querySelectorAll('.filter').forEach(f => {
+      const t = f.getAttribute('onclick').match(/'(\w+)'/)[1];
+      f.classList.add(t);
+    });
+
+    /* ===========================
+       RENDER MENU
+    =========================== */
+    function render() {
+      const menu = document.getElementById("menu");
+      const count = document.getElementById("count");
+      const filtered = res ? res.dishes.filter(d => d.type === current) : [];
+
+      count.innerText = `Showing ${filtered.length} item${filtered.length !== 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        menu.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">🍽️</div>
+        <h3>No items available</h3>
+        <p>Try another category above.</p>
+      </div>`;
+        return;
+      }
+
+      menu.innerHTML = filtered.map((d, i) => `
+    <div class="dish" style="animation-delay:${i * 60}ms">
+      <div class="dish-img-wrap">
+        <img src="${d.image}" alt="${d.name}" loading="lazy"
+             onerror="this.src='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400'">
+        <div class="dish-type-dot ${d.type}"></div>
+      </div>
+      <div class="dish-content">
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-row">
+          <span class="dish-badge ${d.type}">${d.type === 'nonveg' ? 'Non-Veg' : d.type === 'special' ? 'Chef Special' : 'Veg'}</span>
+          <span class="dish-price">₹${d.price}</span>
+        </div>
+        <button class="dish-add" onclick="addToCart('${d.name}', ${d.price})">+ Add to Order</button>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    let cart = [];
+
+    function addToCart(name, price) {
+      const btn = event.target;
+      btn.textContent = '✓ Added!';
+      btn.style.background = '#1A6B3C';
+      setTimeout(() => {
+        btn.textContent = '+ Add to Order';
+        btn.style.background = '';
+      }, 1500);
+
+      const existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, price, qty: 1 });
+      }
+
+      updateCartDrawer();
+      openDrawer('cart-drawer');
+    }
+
+    function updateCartDrawer() {
+      const cartItemsContainer = document.getElementById('cart-items');
+      const subtotalEl = document.getElementById('cart-subtotal');
+      const taxesEl = document.getElementById('cart-taxes');
+      const totalEl = document.getElementById('cart-total');
+      const cartCountEl = document.getElementById('cart-count');
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCountEl.innerText = totalItems;
+
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+          <div class="cart-empty">
+            <div class="cart-empty-icon" style="font-size: 48px; margin-bottom: 20px;">🛒</div>
+            <h3 style="font-family: 'Playfair Display', serif; color: var(--charcoal); margin-bottom: 8px;">Order is empty</h3>
+            <p>Add some delicious items from the menu.</p>
+          </div>
+        `;
+        subtotalEl.innerText = '₹0';
+        taxesEl.innerText = '₹0';
+        totalEl.innerText = '₹0';
+        return;
+      }
+
+      let subtotal = 0;
+      cartItemsContainer.innerHTML = cart.map((item, index) => {
+        subtotal += item.price * item.qty;
+        return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <h4>${item.name}</h4>
+              <div class="quantity-control">
+                <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                <span style="font-size: 14px; font-weight: 600; min-width: 20px; text-align: center;">${item.qty}</span>
+                <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+              </div>
+            </div>
+            <div class="cart-item-price">₹${item.price * item.qty}</div>
+          </div>
+        `;
+      }).join('');
+
+      const taxes = Math.round(subtotal * 0.05); // 5% tax
+      const total = subtotal + taxes;
+
+      subtotalEl.innerText = `₹${subtotal}`;
+      taxesEl.innerText = `₹${taxes}`;
+      totalEl.innerText = `₹${total}`;
+    }
+
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartDrawer();
+    }
+
+    function selectPayment(btn) {
+      document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function processPayment() {
+      if (cart.length === 0) {
+        alert("Your order is empty!");
+        return;
+      }
+      const paymentMethod = document.querySelector('.pay-btn.selected');
+      if (!paymentMethod) {
+        alert("Please select a payment method.");
+        return;
+      }
+      const btn = document.getElementById('checkout-btn');
+      btn.innerHTML = '<span style="animation: pulse 1s infinite;">Processing Securely...</span>';
+      setTimeout(() => {
+        alert("Payment Successful! Your order has been placed.");
+        cart = [];
+        updateCartDrawer();
+        closeDrawer();
+        btn.innerHTML = 'Pay Securely Now';
+      }, 1500);
+    }
+
+    // Initialize cart drawer
+    updateCartDrawer();
+    render();
+  </script>
+
+</body>
+
+</html>
